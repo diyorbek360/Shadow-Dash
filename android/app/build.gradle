@@ -1,0 +1,59 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Optional release signing: create keystore.properties (see keystore.properties.example)
+def keystoreProps = new Properties()
+def keystoreFile = rootProject.file('keystore.properties')
+if (keystoreFile.exists()) {
+    keystoreFile.withInputStream { keystoreProps.load(it) }
+}
+
+android {
+    namespace 'com.shadowdash.ninja'
+    compileSdk 36
+
+    defaultConfig {
+        // CHANGE THIS to your own unique id before the first upload (it can never be changed later).
+        applicationId 'com.shadowdash.ninja'
+        minSdk 24
+        targetSdk 36            // Google Play requires API 36 for new apps/updates since 31 Aug 2026
+        versionCode 3           // increase by 1 for every upload
+        versionName '1.1.1'
+    }
+
+    signingConfigs {
+        release {
+            if (keystoreProps.containsKey('storeFile')) {
+                storeFile rootProject.file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (keystoreProps.containsKey('storeFile')) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    bundle {
+        language { enableSplit = false }
+    }
+
+    lint {
+        abortOnError false
+    }
+}
